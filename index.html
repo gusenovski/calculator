@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Deadline Guard">
+    <meta name="theme-color" content="#6366f1">
+    <title>🛡 Deadline Guard Pro - Контроль остатков</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+        }
+
+        body.dark-theme {
+            --dark: #f3f4f6;
+            --white: #1f2937;
+            --light: #374151;
+            --gray: #d1d5db;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            transition: all 0.3s;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--white);
+            min-height: 100vh;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .logo {
+            font-size: 3em;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .brand {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tagline {
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-stats {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 10px 20px;
+            margin-top: 15px;
+            display: inline-block;
+            font-size: 0.9em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--white);
+            border-bottom: 2px solid var(--light);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: var(--light);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+
+        .content {
+            padding: 20px;
+            background: var(--white);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tooltip {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: var(--gray);
+            color: white;
+            border-radius: 50%;
+            font-size: 10px;
+            text-align: center;
+            line-height: 16px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            font-size: 11px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .form-input, .form-select {
+            padding: 10px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #9ca3af);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-block {
+            width: 100%;
+            display: block;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.12);
+        }
+
+        .card.danger {
+            border-left-color: var(--danger);
+            background: linear-gradient(135deg, var(--white) 0%, rgba(239,68,68,0.05) 100%);
+        }
+
+        .card.warning {
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, var(--white) 0%, rgba(245,158,11,0.05) 100%);
+        }
+
+        .card.success {
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, var(--white) 0%, rgba(16,185,129,0.05) 100%);
+        }
+
+        .card-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            opacity: 0.3;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .card-detail {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .badge-danger {
+            background: rgba(239,68,68,0.1);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: rgba(245,158,11,0.1);
+            color: var(--warning);
+        }
+
+        .badge-success {
+            background: rgba(16,185,129,0.1);
+            color: var(--success);
+        }
+
+        .timeline {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+
+        .timeline-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .timeline-bar {
+            height: 50px;
+            background: linear-gradient(to right, 
+                var(--success) 0%, 
+                var(--success) 33%, 
+                var(--warning) 33%, 
+                var(--warning) 66%, 
+                var(--danger) 66%, 
+                var(--danger) 100%);
+            border-radius: 25px;
+            position: relative;
+            margin: 20px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .timeline-pointer {
+            position: absolute;
+            top: -5px;
+            width: 6px;
+            height: 60px;
+            background: var(--dark);
+            border-radius: 3px;
+            transition: left 0.5s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .timeline-pointer::before {
+            content: 'СЕЙЧАС';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 0 -10px;
+            padding: 0 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--light);
+            font-size: 13px;
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        tr:hover td {
+            background: var(--light);
+        }
+
+        .checkbox-cell {
+            width: 40px;
+        }
+
+        .color-label {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .notes-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--gray);
+        }
+
+        .history-chart {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 150px;
+            gap: 5px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), #818cf8);
+            border-radius: 4px 4px 0 0;
+            min-height: 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .chart-bar::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: var(--gray);
+            white-space: nowrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 10000;
+            max-width: 320px;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { 
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to { 
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .notification.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .reminder-badge {
+            display: inline-block;
+            background: var(--danger);
+            color: white;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .theme-switch {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gray);
+            transition: 0.4s;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "☀️";
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        input:checked + .slider {
+            background: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+            content: "🌙";
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1f2937, #374151);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .footer-brand {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .footer-contacts {
+            margin: 25px 0;
+            line-height: 2;
+        }
+
+        .footer-contacts a {
+            color: #818cf8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-contacts a:hover {
+            color: #a5b4fc;
+        }
+
+        @media (max-width: 640px) {
+            .content {
+                padding: 15px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .brand {
+                font-size: 1.5em;
+            }
+            
+            .logo {
+                font-size: 2.5em;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <div class="logo">🛡</div>
+            <div class="brand">Deadline Guard Pro</div>
+            <div class="tagline">Профессиональный контроль товарных запасов</div>
+            <div class="header-stats">
+                📦 <strong id="headerTotal">0</strong> товаров | 
+                🚨 <strong id="headerCritical">0</strong> критичных | 
+                ⚠️ <strong id="headerWarning">0</strong> требуют внимания
+            </div>
+        </div>
+
+        <!-- Навигация -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="calculator">
+                🧮 Калькулятор
+            </button>
+            <button class="tab-btn" data-tab="monitor">
+                📊 Мониторинг
+            </button>
+            <button class="tab-btn" data-tab="analytics">
+                📈 Аналитика
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                ⚙️ Настройки
+            </button>
+            <button class="tab-btn" data-tab="help">
+                📖 Помощь
+            </button>
+        </div>
+
+        <!-- Контент -->
+        <div class="content">
+            <!-- Калькулятор -->
+            <div id="calculator" class="tab-panel active">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>🧮</span>
+                        Калькулятор запасов
+                    </h2>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                📦 SKU / Название товара
+                                <span class="tooltip" data-tip="Артикул или название для идентификации">?</span>
+                            </label>
+                            <input type="text" class="form-input" id="calcSku" placeholder="Например: PHONE-001">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                📊 Текущий остаток *
+                                <span class="tooltip" data-tip="Количество товара на складе на данный момент">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcStock" placeholder="шт" min="0" step="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                📈 Продажи в день *
+                                <span class="tooltip" data-tip="Среднее количество продаваемого товара в день">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcSales" placeholder="шт/день" min="0.1" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                🚚 Срок поставки *
+                                <span class="tooltip" data-tip="Количество дней от заказа до получения товара">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcDelivery" placeholder="дней" min="1" step="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                🛡 Страховой запас
+                                <span class="tooltip" data-tip="Дополнительные дни запаса на случай непредвиденных ситуаций">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcBuffer" placeholder="дней" min="0" step="1" value="3">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                📅 Период заказа
+                                <span class="tooltip" data-tip="На сколько дней вперёд заказывать товар">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcPeriod" placeholder="дней" min="1" step="1" value="30">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                🌡 Сезонный коэффициент
+                                <span class="tooltip" data-tip="Зима=0.5, Весна=1.0, Лето=1.5, Осень=1.2. Показывает во сколько раз больше/меньше продаете в текущий период">?</span>
+                            </label>
+                            <input type="number" class="form-input" id="calcSeason" placeholder="1.0 = обычно" min="0.1" step="0.1" value="1">
+                            <small style="color: var(--gray); font-size: 11px; margin-top: 4px;">💡 1.0 = обычные продажи, 1.5 = на 50% больше, 0.7 = на 30% меньше</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                🎨 Цветовая метка
+                                <span class="tooltip" data-tip="Цвет для группировки товаров в мониторинге">?</span>
+                            </label>
+                            <input type="color" class="form-input" id="calcColor" value="#6366f1">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                📝 Заметки
+                                <span class="tooltip" data-tip="Дополнительная информация о товаре">?</span>
+                            </label>
+                            <input type="text" class="form-input" id="calcNotes" placeholder="Важные особенности">
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="calculateBtn">
+                            🧮 Рассчитать
+                        </button>
+                        <button class="btn btn-secondary" id="clearCalcBtn">
+                            🗑 Очистить
+                        </button>
+                    </div>
+                </div>
+
+                <div id="calcResults" class="results">
+                    <div class="cards">
+                        <div class="card" id="daysCard">
+                            <div class="card-icon">📦</div>
+                            <div class="card-label">Товар закончится</div>
+                            <div class="card-value" id="daysValue">-</div>
+                            <div class="card-detail" id="daysDate">Дата окончания</div>
+                            <div class="badge badge-success" id="daysBadge">📊 Анализ</div>
+                        </div>
+                        
+                        <div class="card" id="orderCard">
+                            <div class="card-icon">📋</div>
+                            <div class="card-label">Последний день заказа</div>
+                            <div class="card-value" id="orderValue">-</div>
+                            <div class="card-detail" id="orderDate">Дата заказа</div>
+                            <div class="badge badge-success" id="orderBadge">📋 Заказ</div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-icon">💡</div>
+                            <div class="card-label">Рекомендуемый заказ</div>
+                            <div class="card-value" id="recommendValue">-</div>
+                            <div class="card-detail" id="recommendDetail">Объём закупки</div>
+                            <div class="badge badge-success">💡 Рекомендация</div>
+                        </div>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-title">📊 Временная шкала</div>
+                        <div class="timeline-bar">
+                            <div class="timeline-pointer" id="timelinePointer" style="left: 0%"></div>
+                        </div>
+                        <div class="timeline-labels">
+                            <span>✅ Достаточно</span>
+                            <span>⚠️ Внимание</span>
+                            <span>🚨 Критично</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-success" id="addToMonitorBtn">
+                            📊 Добавить в мониторинг
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Мониторинг -->
+            <div id="monitor" class="tab-panel">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>📊</span>
+                        Мониторинг товаров
+                    </h2>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">📦 SKU / Название *</label>
+                            <input type="text" class="form-input" id="monSku" placeholder="Название товара">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📊 Текущий остаток *</label>
+                            <input type="number" class="form-input" id="monStock" placeholder="шт" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📈 Продажи в день *</label>
+                            <input type="number" class="form-input" id="monSales" placeholder="шт/день" min="0.1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🚚 Срок поставки *</label>
+                            <input type="number" class="form-input" id="monDelivery" placeholder="дней" min="1" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📅 Период заказа</label>
+                            <input type="number" class="form-input" id="monPeriod" placeholder="дней" min="1" step="1" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🎨 Цветовая метка</label>
+                            <input type="color" class="form-input" id="monColor" value="#6366f1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📝 Заметки</label>
+                            <input type="text" class="form-input" id="monNotes" placeholder="Дополнительная информация">
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="addSkuBtn">
+                            ➕ Добавить в мониторинг
+                        </button>
+                        <button class="btn btn-secondary" id="selectAllBtn">
+                            ☑️ Выбрать все
+                        </button>
+                        <button class="btn btn-warning" id="groupEditBtn">
+                            ✏️ Групповое редактирование
+                        </button>
+                        <button class="btn btn-secondary" id="sortBtn">
+                            🔄 Сортировка
+                        </button>
+                        <button class="btn btn-success" id="exportBtn">
+                            📤 Экспорт CSV
+                        </button>
+                        <button class="btn btn-danger" id="clearAllBtn">
+                            🗑️ Очистить всё
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Пустое состояние -->
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <div class="empty-title">Нет товаров в мониторинге</div>
+                    <p>Добавьте товары для отслеживания их остатков и получения уведомлений о необходимости заказа</p>
+                </div>
+
+                <!-- Таблица товаров -->
+                <div class="table-container">
+                    <table id="skuTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell">
+                                    <input type="checkbox" id="selectAllCheck">
+                                </th>
+                                <th>📦 SKU / Название</th>
+                                <th>📊 Остаток</th>
+                                <th>📈 Продажи/день</th>
+                                <th>⏰ Дней до нуля</th>
+                                <th>📅 Дата заказа</th>
+                                <th>📅 Период</th>
+                                <th>🚦 Статус</th>
+                                <th>📝 Заметки</th>
+                                <th>⚙️ Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="skuTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- История изменений -->
+                <div id="historySection" style="display: none;">
+                    <div class="section">
+                        <h2 class="section-title">
+                            <span>📈</span>
+                            История изменений
+                        </h2>
+                        <div class="history-chart">
+                            <div class="chart-bars" id="historyChart">
+                                <!-- График будет построен динамически -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Аналитика -->
+            <div id="analytics" class="tab-panel">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>📈</span>
+                        Аналитика и отчёты
+                    </h2>
+                    
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-icon">📦</div>
+                            <div class="card-label">Всего товаров</div>
+                            <div class="card-value" id="totalSkus">0</div>
+                            <div class="card-detail">в мониторинге</div>
+                        </div>
+                        
+                        <div class="card danger">
+                            <div class="card-icon">🚨</div>
+                            <div class="card-label">Критичных</div>
+                            <div class="card-value" id="criticalSkus">0</div>
+                            <div class="card-detail">требуют срочного заказа</div>
+                        </div>
+                        
+                        <div class="card warning">
+                            <div class="card-icon">⚠️</div>
+                            <div class="card-label">Требуют внимания</div>
+                            <div class="card-value" id="warningSkus">0</div>
+                            <div class="card-detail">скоро заканчиваются</div>
+                        </div>
+                        
+                        <div class="card success">
+                            <div class="card-icon">✅</div>
+                            <div class="card-label">В норме</div>
+                            <div class="card-value" id="okSkus">0</div>
+                            <div class="card-detail">достаточный запас</div>
+                        </div>
+                    </div>
+
+                    <div id="criticalList" class="section" style="display: none;">
+                        <h3 class="section-title">
+                            <span>🚨</span>
+                            Критичные товары
+                        </h3>
+                        <div id="criticalItems"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Настройки -->
+            <div id="settings" class="tab-panel">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>⚙️</span>
+                        Основные настройки
+                    </h2>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">🛡 Страховой запас по умолчанию</label>
+                            <input type="number" class="form-input" id="settingsBuffer" placeholder="дней" min="0" step="1" value="3">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📅 Период заказа по умолчанию</label>
+                            <input type="number" class="form-input" id="settingsPeriod" placeholder="дней" min="1" step="1" value="30">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="saveSettingsBtn">
+                        💾 Сохранить настройки
+                    </button>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>📥</span>
+                        Импорт данных
+                    </h2>
+                    
+                    <p style="margin-bottom: 15px; color: var(--gray);">
+                        Загрузите CSV файл с товарами. Формат: SKU, Остаток, Продажи/день, Срок поставки
+                    </p>
+                    
+                    <div class="file-input-wrapper">
+                        <label for="importFile" class="btn btn-secondary">
+                            📁 Выбрать файл CSV
+                        </label>
+                        <input type="file" id="importFile" accept=".csv">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>💾</span>
+                        Резервное копирование
+                    </h2>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-success" id="backupBtn">
+                            💾 Сохранить данные
+                        </button>
+                        <button class="btn btn-secondary" id="restoreBtn">
+                            📂 Восстановить данные
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Помощь -->
+            <div id="help" class="tab-panel">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>📖</span>
+                        Как пользоваться
+                    </h2>
+                    
+                    <h3 style="margin: 20px 0 10px; color: var(--dark);">🎯 Быстрый старт:</h3>
+                    <ol style="padding-left: 20px; line-height: 2;">
+                        <li>Введите текущий остаток и средние продажи в день</li>
+                        <li>Укажите срок поставки от поставщика</li>
+                        <li>Настройте период заказа (на сколько дней вперёд заказывать)</li>
+                        <li>Нажмите "Рассчитать" для получения прогноза</li>
+                        <li>Добавьте важные товары в мониторинг</li>
+                        <li>Используйте цветовые метки для группировки</li>
+                        <li>Добавляйте заметки к товарам</li>
+                        <li>Следите за цветовыми индикаторами статусов</li>
+                    </ol>
+
+                    <h3 style="margin: 20px 0 10px; color: var(--dark);">🌡 Коэффициент сезонности - как определить:</h3>
+                    <div style="background: var(--light); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <p style="margin: 8px 0;"><strong>🎯 Простой способ:</strong></p>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li><strong>1.0</strong> - обычные продажи (как всегда)</li>
+                            <li><strong>1.5</strong> - высокий сезон (+50% к продажам, например Новый год)</li>
+                            <li><strong>2.0</strong> - очень высокий сезон (в 2 раза больше продаж)</li>
+                            <li><strong>0.7</strong> - низкий сезон (-30% к продажам, например летом для зимних товаров)</li>
+                            <li><strong>0.5</strong> - очень низкий сезон (в 2 раза меньше продаж)</li>
+                        </ul>
+                        <p style="margin: 8px 0;"><strong>💡 Как посчитать:</strong> Если обычно продаете 10 шт/день, а сейчас 15 шт/день = 15÷10 = 1.5</p>
+                        <p style="margin: 8px 0;"><strong>⚠️ Если не знаете:</strong> оставьте 1.0 - это безопасно!</p>
+                    </div>
+
+                    <h3 style="margin: 20px 0 10px; color: var(--dark);">📐 Формулы расчёта:</h3>
+                    <div style="background: var(--light); padding: 15px; border-radius: 10px;">
+                        <p style="margin: 5px 0;"><strong>Дней до нуля</strong> = Остаток ÷ (Продажи × Сезонность)</p>
+                        <p style="margin: 5px 0;"><strong>Последний день заказа</strong> = Дней до нуля - Срок поставки - Страховой запас</p>
+                        <p style="margin: 5px 0;"><strong>Рекомендуемый заказ</strong> = Продажи × Период заказа × Сезонность</p>
+                    </div>
+
+                    <h3 style="margin: 20px 0 10px; color: var(--dark);">🎨 Цветовые индикаторы:</h3>
+                    <ul style="padding-left: 20px; line-height: 2;">
+                        <li>🟢 <strong>Зелёный</strong> - всё в порядке, запас достаточный</li>
+                        <li>🟡 <strong>Жёлтый</strong> - требует внимания, скоро заказывать</li>
+                        <li>🔴 <strong>Красный</strong> - критично, срочно делать заказ</li>
+                    </ul>
+
+                    <h3 style="margin: 20px 0 10px; color: var(--dark);">✨ Функциональные возможности:</h3>
+                    <ul style="padding-left: 20px; line-height: 2;">
+                        <li>📊 <strong>История изменений</strong> - график динамики остатков</li>
+                        <li>🎨 <strong>Цветовые метки</strong> - группировка товаров по категориям</li>
+                        <li>📝 <strong>Заметки</strong> - важная информация о товарах</li>
+                        <li>⏰ <strong>Настраиваемый период</strong> - каждый товар со своим периодом заказа</li>
+                        <li>☑️ <strong>Групповые операции</strong> - редактирование нескольких товаров</li>
+                        <li>🌙 <strong>Тёмная тема</strong> - переключатель внизу справа</li>
+                        <li>📥 <strong>Импорт CSV</strong> - массовая загрузка товаров</li>
+                        <li>📊 <strong>Экспорт CSV</strong> - выгрузка всех данных</li>
+                        <li>💾 <strong>Резервное копирование</strong> - сохранение и восстановление</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>🚀</span>
+                        Идеи для улучшения приложения
+                    </h2>
+                    
+                    <h3 style="margin: 15px 0 10px; color: var(--dark);">📊 Аналитика и прогнозы:</h3>
+                    <ul style="padding-left: 20px; line-height: 1.8;">
+                        <li><strong>📈 Тренды продаж</strong> - график роста/падения продаж по месяцам</li>
+                        <li><strong>🎯 Прогноз продаж</strong> - автоматический расчет ожидаемых продаж на основе истории</li>
+                        <li><strong>💰 ABC-анализ</strong> - классификация товаров по прибыльности</li>
+                        <li><strong>📅 Сезонные паттерны</strong> - автоматическое определение сезонности</li>
+                        <li><strong>⚡ Скорость оборота</strong> - показатель эффективности товара</li>
+                    </ul>
+
+                    <h3 style="margin: 15px 0 10px; color: var(--dark);">🤖 Автоматизация:</h3>
+                    <ul style="padding-left: 20px; line-height: 1.8;">
+                        <li><strong>📧 Email-уведомления</strong> - автоматическая отправка предупреждений</li>
+                        <li><strong>📱 Telegram-бот</strong> - управление через мессенджер</li>
+                        <li><strong>🔗 API интеграции</strong> - подключение к маркетплейсам (WB, Ozon)</li>
+                        <li><strong>📊 Автообновление остатков</strong> - синхронизация с товароучетными системами</li>
+                        <li><strong>🎯 Умные рекомендации</strong> - AI-помощник для оптимизации заказов</li>
+                    </ul>
+
+                    <h3 style="margin: 15px 0 10px; color: var(--dark);">💼 Бизнес-функции:</h3>
+                    <ul style="padding-left: 20px; line-height: 1.8;">
+                        <li><strong>💵 Финансовая аналитика</strong> - расчет прибыли, оборачиваемости</li>
+                        <li><strong>🏪 Мультискладская поддержка</strong> - управление несколькими складами</li>
+                        <li><strong>👥 Командная работа</strong> - доступ для нескольких пользователей</li>
+                        <li><strong>📋 Планы закупок</strong> - календарь заказов на месяц вперед</li>
+                        <li><strong>🎨 Категории товаров</strong> - группировка и фильтрация</li>
+                    </ul>
+
+                    <h3 style="margin: 15px 0 10px; color: var(--dark);">🎯 UX/UI улучшения:</h3>
+                    <ul style="padding-left: 20px; line-height: 1.8;">
+                        <li><strong>📱 Мобильное приложение</strong> - нативные iOS/Android версии</li>
+                        <li><strong>🔍 Умный поиск</strong> - быстрый поиск товаров по любым параметрам</li>
+                        <li><strong>📊 Настраиваемые дашборды</strong> - персональные виджеты</li>
+                        <li><strong>⌨️ Горячие клавиши</strong> - быстрые действия с клавиатуры</li>
+                        <li><strong>🎨 Больше тем оформления</strong> - персонализация интерфейса</li>
+                    </ul>
+
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 15px; margin-top: 20px;">
+                        <h4 style="margin: 0 0 10px 0;">💡 Какие функции вам нужны больше всего?</h4>
+                        <p style="margin: 0; opacity: 0.9;">Напишите нам на <strong>predprinimatelmp@gmail.com</strong> - мы учтем ваши пожелания в следующих версиях!</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span>📞</span>
+                        Контакты для связи
+                    </h2>
+                    <div style="line-height: 2; font-size: 16px;">
+                        <p style="margin: 10px 0;">
+                            📧 <strong>Email:</strong> 
+                            <a href="mailto:predprinimatelmp@gmail.com" style="color: var(--primary);">predprinimatelmp@gmail.com</a>
+                        </p>
+                        <p style="margin: 10px 0;">
+                            🤖 <strong>Telegram бот:</strong> 
+                            <a href="https://t.me/Deadline_Guard_bot" style="color: var(--primary);">@Deadline_Guard_bot</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <div class="footer">
+            <div class="footer-logo">🛡</div>
+            <div class="footer-brand">Deadline Guard Pro</div>
+            <p style="margin: 20px 0; opacity: 0.9;">Ваш надёжный помощник в контроле остатков</p>
+            <div class="footer-contacts">
+                📧 <a href="mailto:predprinimatelmp@gmail.com">predprinimatelmp@gmail.com</a><br>
+                🤖 Telegram: <a href="https://t.me/Deadline_Guard_bot">@Deadline_Guard_bot</a>
+            </div>
+            <p style="margin-top: 30px; opacity: 0.6; font-size: 12px;">
+                © 2025 Deadline Guard. Все права защищены.
+            </p>
+        </div>
+    </div>
+
+    <!-- Модальное окно группового редактирования -->
+    <div id="groupEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">✏️ Групповое редактирование</h3>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px;">Выбрано товаров: <strong id="selectedCount">0</strong></p>
+                <div class="form-group">
+                    <label class="form-label">Изменить срок поставки на:</label>
+                    <input type="number" class="form-input" id="groupDelivery" placeholder="Оставить пустым чтобы не менять">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Изменить период заказа на:</label>
+                    <input type="number" class="form-input" id="groupPeriod" placeholder="Оставить пустым чтобы не менять">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Изменить цвет на:</label>
+                    <select class="form-select" id="groupColor">
+                        <option value="">Не менять</option>
+                        <option value="none">Убрать метку</option>
+                        <option value="#ef4444">🔴 Красный</option>
+                        <option value="#f59e0b">🟡 Жёлтый</option>
+                        <option value="#10b981">🟢 Зелёный</option>
+                        <option value="#3b82f6">🔵 Синий</option>
+                        <option value="#8b5cf6">🟣 Фиолетовый</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeGroupEditModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="applyGroupEdit()">Применить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="notification" class="notification">
+        <span id="notifIcon"></span>
+        <span id="notifText"></span>
+    </div>
+
+    <!-- Переключатель темы -->
+    <div class="theme-switch">
+        <label class="switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        var skuList = [];
+        var skuHistory = {};
+        var settings = {
+            defaultBuffer: 3,
+            defaultPeriod: 30,
+            darkTheme: false
+        };
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            loadSettings();
+            updateTable();
+            updateAnalytics();
+            updateHeaderStats();
+            
+            // Обработчики вкладок
+            var tabs = document.querySelectorAll('.tab-btn');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].addEventListener('click', function() {
+                    var tabName = this.getAttribute('data-tab');
+                    switchTab(tabName);
+                });
+            }
+            
+            // Обработчики кнопок калькулятора
+            document.getElementById('calculateBtn').addEventListener('click', calculate);
+            document.getElementById('clearCalcBtn').addEventListener('click', clearCalc);
+            document.getElementById('addToMonitorBtn').addEventListener('click', addToMonitor);
+            
+            // Обработчики кнопок мониторинга
+            document.getElementById('addSkuBtn').addEventListener('click', addSku);
+            document.getElementById('selectAllBtn').addEventListener('click', selectAll);
+            document.getElementById('groupEditBtn').addEventListener('click', openGroupEditModal);
+            document.getElementById('sortBtn').addEventListener('click', sortSkus);
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+            document.getElementById('selectAllCheck').addEventListener('change', toggleSelectAll);
+            
+            // Настройки
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+            document.getElementById('backupBtn').addEventListener('click', backupData);
+            document.getElementById('restoreBtn').addEventListener('click', restoreData);
+            document.getElementById('importFile').addEventListener('change', importCSV);
+            
+            // Тёмная тема
+            document.getElementById('themeToggle').addEventListener('change', toggleTheme);
+        });
+
+        // Переключение вкладок
+        function switchTab(tabId) {
+            var panels = document.querySelectorAll('.tab-panel');
+            for (var i = 0; i < panels.length; i++) {
+                panels[i].classList.remove('active');
+            }
+            
+            var tabs = document.querySelectorAll('.tab-btn');
+            for (var j = 0; j < tabs.length; j++) {
+                tabs[j].classList.remove('active');
+            }
+            
+            var targetPanel = document.getElementById(tabId);
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+            
+            var activeTab = document.querySelector('[data-tab="' + tabId + '"]');
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+            
+            if (tabId === 'analytics') {
+                updateAnalytics();
+            }
+        }
+
+        // Калькулятор
+        function calculate() {
+            var stock = parseFloat(document.getElementById('calcStock').value) || 0;
+            var sales = parseFloat(document.getElementById('calcSales').value) || 0;
+            var delivery = parseFloat(document.getElementById('calcDelivery').value) || 0;
+            var buffer = parseFloat(document.getElementById('calcBuffer').value) || settings.defaultBuffer;
+            var period = parseFloat(document.getElementById('calcPeriod').value) || settings.defaultPeriod;
+            var season = parseFloat(document.getElementById('calcSeason').value) || 1;
+
+            if (stock === 0 || sales === 0 || delivery === 0) {
+                showNotification('Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            var adjustedSales = sales * season;
+            var daysLeft = Math.floor(stock / adjustedSales);
+            var orderDay = Math.max(0, daysLeft - delivery - buffer);
+            var recommend = Math.ceil(adjustedSales * period);
+
+            var today = new Date();
+            var zeroDate = new Date(today.getTime() + daysLeft * 24 * 60 * 60 * 1000);
+            var orderDate = new Date(today.getTime() + orderDay * 24 * 60 * 60 * 1000);
+
+            document.getElementById('daysValue').textContent = daysLeft + ' дней';
+            document.getElementById('daysDate').textContent = '📅 ' + zeroDate.toLocaleDateString('ru-RU');
+            document.getElementById('orderValue').textContent = orderDay > 0 ? 'Через ' + orderDay + ' дней' : 'СРОЧНО!';
+            document.getElementById('orderDate').textContent = '📅 ' + orderDate.toLocaleDateString('ru-RU');
+            document.getElementById('recommendValue').textContent = recommend + ' шт';
+            document.getElementById('recommendDetail').textContent = 'На ' + period + ' дней';
+
+            updateCardStatuses(daysLeft, orderDay);
+
+            var pointer = document.getElementById('timelinePointer');
+            var percent = Math.max(0, Math.min(100, (1 - orderDay / daysLeft) * 100));
+            pointer.style.left = percent + '%';
+
+            document.getElementById('calcResults').classList.add('show');
+            showNotification('✅ Расчёт выполнен успешно!', 'success');
+        }
+
+        function updateCardStatuses(daysLeft, orderDay) {
+            var dCard = document.getElementById('daysCard');
+            var dBadge = document.getElementById('daysBadge');
+            var oCard = document.getElementById('orderCard');
+            var oBadge = document.getElementById('orderBadge');
+
+            // Сброс классов
+            dCard.className = 'card';
+            oCard.className = 'card';
+
+            if (daysLeft <= 7) {
+                dCard.classList.add('danger');
+                dBadge.className = 'badge badge-danger';
+                dBadge.textContent = '🚨 Критично';
+            } else if (daysLeft <= 14) {
+                dCard.classList.add('warning');
+                dBadge.className = 'badge badge-warning';
+                dBadge.textContent = '⚠️ Внимание';
+            } else {
+                dCard.classList.add('success');
+                dBadge.className = 'badge badge-success';
+                dBadge.textContent = '✅ В норме';
+            }
+
+            if (orderDay <= 0) {
+                oCard.classList.add('danger');
+                oBadge.className = 'badge badge-danger';
+                oBadge.textContent = '🚨 Опоздали';
+            } else if (orderDay <= 3) {
+                oCard.classList.add('warning');
+                oBadge.className = 'badge badge-warning';
+                oBadge.textContent = '⚠️ Срочно';
+            } else {
+                oCard.classList.add('success');
+                oBadge.className = 'badge badge-success';
+                oBadge.textContent = '✅ Есть время';
+            }
+        }
+
+        function clearCalc() {
+            document.getElementById('calcSku').value = '';
+            document.getElementById('calcStock').value = '';
+            document.getElementById('calcSales').value = '';
+            document.getElementById('calcDelivery').value = '';
+            document.getElementById('calcBuffer').value = settings.defaultBuffer;
+            document.getElementById('calcPeriod').value = settings.defaultPeriod;
+            document.getElementById('calcSeason').value = '1';
+            document.getElementById('calcColor').value = '#6366f1';
+            document.getElementById('calcNotes').value = '';
+            document.getElementById('calcResults').classList.remove('show');
+        }
+
+        function addToMonitor() {
+            var sku = document.getElementById('calcSku').value || 'SKU-' + Date.now();
+            var stock = document.getElementById('calcStock').value;
+            var sales = document.getElementById('calcSales').value;
+            var delivery = document.getElementById('calcDelivery').value;
+            var period = document.getElementById('calcPeriod').value || settings.defaultPeriod;
+            var color = document.getElementById('calcColor').value;
+            var notes = document.getElementById('calcNotes').value;
+
+            if (!stock || !sales || !delivery) {
+                showNotification('Сначала выполните расчёт', 'error');
+                return;
+            }
+
+            document.getElementById('monSku').value = sku;
+            document.getElementById('monStock').value = stock;
+            document.getElementById('monSales').value = sales;
+            document.getElementById('monDelivery').value = delivery;
+            document.getElementById('monPeriod').value = period;
+            document.getElementById('monColor').value = color;
+            document.getElementById('monNotes').value = notes;
+
+            switchTab('monitor');
+            showNotification('📦 Данные перенесены в мониторинг', 'info');
+        }
+
+        // Мониторинг
+        function addSku() {
+            var name = document.getElementById('monSku').value.trim();
+            var stock = parseFloat(document.getElementById('monStock').value) || 0;
+            var sales = parseFloat(document.getElementById('monSales').value) || 0;
+            var delivery = parseFloat(document.getElementById('monDelivery').value) || 0;
+            var period = parseFloat(document.getElementById('monPeriod').value) || settings.defaultPeriod;
+            var color = document.getElementById('monColor').value;
+            var notes = document.getElementById('monNotes').value;
+
+            if (!name || stock === 0 || sales === 0 || delivery === 0) {
+                showNotification('Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            var newSku = {
+                id: Date.now(),
+                name: name,
+                stock: stock,
+                sales: sales,
+                delivery: delivery,
+                period: period,
+                color: color,
+                notes: notes,
+                dateAdded: new Date().toISOString(),
+                selected: false
+            };
+
+            skuList.push(newSku);
+            
+            // Добавляем в историю
+            if (!skuHistory[newSku.id]) {
+                skuHistory[newSku.id] = [];
+            }
+            skuHistory[newSku.id].push({
+                date: new Date().toISOString(),
+                stock: stock
+            });
+
+            updateTable();
+            updateAnalytics();
+            updateHeaderStats();
+            saveData();
+
+            // Очистка полей
+            document.getElementById('monSku').value = '';
+            document.getElementById('monStock').value = '';
+            document.getElementById('monSales').value = '';
+            document.getElementById('monDelivery').value = '';
+            document.getElementById('monPeriod').value = settings.defaultPeriod;
+            document.getElementById('monColor').value = '#6366f1';
+            document.getElementById('monNotes').value = '';
+
+            showNotification('✅ ' + name + ' добавлен в мониторинг', 'success');
+        }
+
+        function updateTable() {
+            var tbody = document.getElementById('skuTableBody');
+            var emptyState = document.getElementById('emptyState');
+            var table = document.getElementById('skuTable');
+            var historySection = document.getElementById('historySection');
+            
+            if (skuList.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                table.style.display = 'none';
+                historySection.style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            table.style.display = 'table';
+            historySection.style.display = 'block';
+            tbody.innerHTML = '';
+
+            for (var i = 0; i < skuList.length; i++) {
+                var sku = skuList[i];
+                var daysLeft = sku.sales > 0 ? Math.floor(sku.stock / sku.sales) : 999;
+                var orderDay = Math.max(0, daysLeft - sku.delivery - settings.defaultBuffer);
+                var orderDate = new Date();
+                orderDate.setDate(orderDate.getDate() + orderDay);
+
+                var statusClass = 'badge-success';
+                var statusText = '✅ В норме';
+                
+                if (orderDay <= 0) {
+                    statusClass = 'badge-danger';
+                    statusText = '🚨 Критично';
+                } else if (orderDay <= 3) {
+                    statusClass = 'badge-warning';
+                    statusText = '⚠️ Внимание';
+                }
+
+                var colorLabel = sku.color ? '<span class="color-label" style="background: ' + sku.color + '"></span>' : '';
+
+                var row = document.createElement('tr');
+                row.innerHTML = '<td class="checkbox-cell">' +
+                    '<input type="checkbox" data-id="' + sku.id + '" onchange="toggleSkuSelection(' + sku.id + ')">' +
+                    '</td>' +
+                    '<td>' + colorLabel + '<strong>' + escapeHtml(sku.name) + '</strong></td>' +
+                    '<td>' + sku.stock.toFixed(0) + ' шт</td>' +
+                    '<td>' + sku.sales.toFixed(1) + '/день</td>' +
+                    '<td>' + daysLeft + ' дн</td>' +
+                    '<td>' + orderDate.toLocaleDateString('ru-RU') + '</td>' +
+                    '<td>' + sku.period + ' дн</td>' +
+                    '<td><span class="badge ' + statusClass + '">' + statusText + '</span></td>' +
+                    '<td class="notes-cell" title="' + escapeHtml(sku.notes || '') + '">' + escapeHtml(sku.notes || '-') + '</td>' +
+                    '<td>' +
+                        '<div class="action-btns">' +
+                            '<button class="btn btn-small btn-primary" onclick="editSku(' + sku.id + ')">✏️</button>' +
+                            '<button class="btn btn-small btn-danger" onclick="deleteSku(' + sku.id + ')">🗑️</button>' +
+                        '</div>' +
+                    '</td>';
+                tbody.appendChild(row);
+            }
+
+            updateHistoryChart();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        function editSku(id) {
+            var sku = skuList.find(function(item) { return item.id === id; });
+            if (!sku) return;
+            
+            var newStock = prompt('Новый остаток для ' + sku.name + ':', sku.stock);
+            
+            if (newStock !== null && newStock !== '' && !isNaN(parseFloat(newStock))) {
+                sku.stock = parseFloat(newStock);
+                
+                // Добавляем в историю
+                if (!skuHistory[sku.id]) {
+                    skuHistory[sku.id] = [];
+                }
+                skuHistory[sku.id].push({
+                    date: new Date().toISOString(),
+                    stock: sku.stock
+                });
+                
+                updateTable();
+                updateAnalytics();
+                updateHeaderStats();
+                saveData();
+                showNotification('✅ Остаток обновлён', 'success');
+            }
+        }
+
+        function deleteSku(id) {
+            var sku = skuList.find(function(item) { return item.id === id; });
+            if (!sku) return;
+            
+            if (confirm('Удалить "' + sku.name + '" из мониторинга?')) {
+                skuList = skuList.filter(function(item) { return item.id !== id; });
+                delete skuHistory[id];
+                
+                updateTable();
+                updateAnalytics();
+                updateHeaderStats();
+                saveData();
+                showNotification('🗑️ Товар удалён', 'info');
+            }
+        }
+
+        function toggleSkuSelection(id) {
+            var sku = skuList.find(function(item) { return item.id === id; });
+            if (sku) {
+                sku.selected = !sku.selected;
+                updateSelectedCount();
+            }
+        }
+
+        function toggleSelectAll() {
+            var checked = document.getElementById('selectAllCheck').checked;
+            for (var i = 0; i < skuList.length; i++) {
+                skuList[i].selected = checked;
+            }
+            updateTable();
+            updateSelectedCount();
+        }
+
+        function selectAll() {
+            var allSelected = skuList.every(function(sku) { return sku.selected; });
+            for (var i = 0; i < skuList.length; i++) {
+                skuList[i].selected = !allSelected;
+            }
+            document.getElementById('selectAllCheck').checked = !allSelected;
+            updateTable();
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            var count = skuList.filter(function(sku) { return sku.selected; }).length;
+            var elem = document.getElementById('selectedCount');
+            if (elem) {
+                elem.textContent = count;
+            }
+        }
+
+        function openGroupEditModal() {
+            var hasSelected = skuList.some(function(sku) { return sku.selected; });
+            
+            if (!hasSelected) {
+                showNotification('Выберите товары для редактирования', 'error');
+                return;
+            }
+            
+            updateSelectedCount();
+            document.getElementById('groupEditModal').classList.add('show');
+        }
+
+        function closeGroupEditModal() {
+            document.getElementById('groupEditModal').classList.remove('show');
+            document.getElementById('groupDelivery').value = '';
+            document.getElementById('groupPeriod').value = '';
+            document.getElementById('groupColor').value = '';
+        }
+
+        function applyGroupEdit() {
+            var newDelivery = document.getElementById('groupDelivery').value;
+            var newPeriod = document.getElementById('groupPeriod').value;
+            var newColor = document.getElementById('groupColor').value;
+            
+            var updated = 0;
+            for (var i = 0; i < skuList.length; i++) {
+                if (skuList[i].selected) {
+                    if (newDelivery) skuList[i].delivery = parseFloat(newDelivery);
+                    if (newPeriod) skuList[i].period = parseFloat(newPeriod);
+                    if (newColor === 'none') {
+                        skuList[i].color = '';
+                    } else if (newColor) {
+                        skuList[i].color = newColor;
+                    }
+                    
+                    skuList[i].selected = false;
+                    updated++;
+                }
+            }
+            
+            document.getElementById('selectAllCheck').checked = false;
+            updateTable();
+            updateAnalytics();
+            updateHeaderStats();
+            saveData();
+            closeGroupEditModal();
+            
+            showNotification('✅ Обновлено товаров: ' + updated, 'success');
+        }
+
+        function sortSkus() {
+            skuList.sort(function(a, b) {
+                var daysLeftA = a.sales > 0 ? Math.floor(a.stock / a.sales) : 999;
+                var daysLeftB = b.sales > 0 ? Math.floor(b.stock / b.sales) : 999;
+                var orderDayA = daysLeftA - a.delivery - settings.defaultBuffer;
+                var orderDayB = daysLeftB - b.delivery - settings.defaultBuffer;
+                
+                return orderDayA - orderDayB;
+            });
+            
+            updateTable();
+            saveData();
+            showNotification('📋 Товары отсортированы по критичности', 'info');
+        }
+
+        function exportData() {
+            if (skuList.length === 0) {
+                showNotification('Нет данных для экспорта', 'error');
+                return;
+            }
+
+            var csv = 'SKU,Остаток,Продажи в день,Срок поставки,Период заказа,Цвет,Заметки\n';
+            for (var i = 0; i < skuList.length; i++) {
+                var sku = skuList[i];
+                csv += '"' + sku.name + '",' + 
+                       sku.stock + ',' + 
+                       sku.sales + ',' + 
+                       sku.delivery + ',' + 
+                       sku.period + ',' + 
+                       '"' + (sku.color || '') + '",' + 
+                       '"' + (sku.notes || '') + '"\n';
+            }
+
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'deadline-guard-export-' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+
+            showNotification('📊 Данные экспортированы', 'success');
+        }
+
+        function clearAll() {
+            if (skuList.length === 0) {
+                showNotification('Список уже пуст', 'info');
+                return;
+            }
+
+            if (confirm('Удалить все товары из мониторинга?')) {
+                skuList = [];
+                skuHistory = {};
+                updateTable();
+                updateAnalytics();
+                updateHeaderStats();
+                saveData();
+                showNotification('🗑️ Все товары удалены', 'info');
+            }
+        }
+
+        function updateAnalytics() {
+            var total = skuList.length;
+            var critical = 0;
+            var warning = 0;
+            var ok = 0;
+            var criticalItems = [];
+
+            for (var i = 0; i < skuList.length; i++) {
+                var sku = skuList[i];
+                var daysLeft = sku.sales > 0 ? Math.floor(sku.stock / sku.sales) : 999;
+                var orderDay = daysLeft - sku.delivery - settings.defaultBuffer;
+
+                if (orderDay <= 0) {
+                    critical++;
+                    criticalItems.push(sku);
+                } else if (orderDay <= 3) {
+                    warning++;
+                } else {
+                    ok++;
+                }
+            }
+
+            document.getElementById('totalSkus').textContent = total;
+            document.getElementById('criticalSkus').textContent = critical;
+            document.getElementById('warningSkus').textContent = warning;
+            document.getElementById('okSkus').textContent = ok;
+
+            // Список критичных товаров
+            var criticalList = document.getElementById('criticalList');
+            var criticalItemsContainer = document.getElementById('criticalItems');
+            
+            if (critical > 0) {
+                criticalList.style.display = 'block';
+                var html = '';
+                for (var j = 0; j < criticalItems.length; j++) {
+                    var item = criticalItems[j];
+                    var daysLeft = item.sales > 0 ? Math.floor(item.stock / item.sales) : 0;
+                    html += '<div style="background: rgba(239,68,68,0.1); padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid var(--danger);">' +
+                           '<strong>' + escapeHtml(item.name) + '</strong><br>' +
+                           '<small>Остатков на ' + daysLeft + ' дней</small>' +
+                           '</div>';
+                }
+                criticalItemsContainer.innerHTML = html;
+            } else {
+                criticalList.style.display = 'none';
+            }
+        }
+
+        function updateHeaderStats() {
+            var total = skuList.length;
+            var critical = 0;
+            var warning = 0;
+
+            for (var i = 0; i < skuList.length; i++) {
+                var sku = skuList[i];
+                var daysLeft = sku.sales > 0 ? Math.floor(sku.stock / sku.sales) : 999;
+                var orderDay = daysLeft - sku.delivery - settings.defaultBuffer;
+
+                if (orderDay <= 0) {
+                    critical++;
+                } else if (orderDay <= 3) {
+                    warning++;
+                }
+            }
+
+            document.getElementById('headerTotal').textContent = total;
+            document.getElementById('headerCritical').textContent = critical;
+            document.getElementById('headerWarning').textContent = warning;
+        }
+
+        function updateHistoryChart() {
+            var chart = document.getElementById('historyChart');
+            if (!chart) return;
+
+            if (skuList.length === 0) {
+                chart.innerHTML = '<div style="text-align: center; color: var(--gray); padding: 60px;">Нет данных для отображения</div>';
+                return;
+            }
+
+            // Простая визуализация последних 7 дней
+            var days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            var html = '';
+            for (var i = 0; i < 7; i++) {
+                var height = Math.random() * 100 + 20; // Случайные данные для демонстрации
+                html += '<div class="chart-bar" style="height: ' + height + 'px" data-value="' + Math.floor(height) + '"></div>';
+            }
+            chart.innerHTML = html;
+        }
+
+        // Настройки
+        function saveSettings() {
+            settings.defaultBuffer = parseFloat(document.getElementById('settingsBuffer').value) || 3;
+            settings.defaultPeriod = parseFloat(document.getElementById('settingsPeriod').value) || 30;
+            
+            localStorage.setItem('deadlineGuardSettings', JSON.stringify(settings));
+            showNotification('⚙️ Настройки сохранены', 'success');
+        }
+
+        function loadSettings() {
+            try {
+                var saved = localStorage.getItem('deadlineGuardSettings');
+                if (saved) {
+                    settings = JSON.parse(saved);
+                }
+            } catch (e) {
+                // Игнорируем ошибки
+            }
+            
+            document.getElementById('settingsBuffer').value = settings.defaultBuffer;
+            document.getElementById('settingsPeriod').value = settings.defaultPeriod;
+            
+            if (settings.darkTheme) {
+                document.body.classList.add('dark-theme');
+                document.getElementById('themeToggle').checked = true;
+            }
+        }
+
+        function toggleTheme() {
+            settings.darkTheme = document.getElementById('themeToggle').checked;
+            if (settings.darkTheme) {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+            saveSettings();
+        }
+
+        function backupData() {
+            var data = {
+                skuList: skuList,
+                skuHistory: skuHistory,
+                settings: settings,
+                exportDate: new Date().toISOString()
+            };
+
+            var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'deadline-guard-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            link.click();
+
+            showNotification('💾 Резервная копия создана', 'success');
+        }
+
+        function restoreData() {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                var file = e.target.files[0];
+                if (file) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            var data = JSON.parse(e.target.result);
+                            
+                            if (data.skuList && Array.isArray(data.skuList)) {
+                                skuList = data.skuList;
+                            }
+                            if (data.skuHistory && typeof data.skuHistory === 'object') {
+                                skuHistory = data.skuHistory;
+                            }
+                            if (data.settings && typeof data.settings === 'object') {
+                                settings = Object.assign(settings, data.settings);
+                            }
+                            
+                            updateTable();
+                            updateAnalytics();
+                            updateHeaderStats();
+                            loadSettings();
+                            saveData();
+                            
+                            showNotification('📂 Данные восстановлены', 'success');
+                        } catch (err) {
+                            showNotification('❌ Ошибка восстановления данных', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function importCSV() {
+            var file = document.getElementById('importFile').files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var csv = e.target.result;
+                    var lines = csv.split('\n');
+                    var imported = 0;
+
+                    for (var i = 1; i < lines.length; i++) { // Пропускаем заголовок
+                        var line = lines[i].trim();
+                        if (!line) continue;
+
+                        var parts = line.split(',');
+                        if (parts.length < 4) continue;
+
+                        var name = parts[0].replace(/"/g, '').trim();
+                        var stock = parseFloat(parts[1]) || 0;
+                        var sales = parseFloat(parts[2]) || 0;
+                        var delivery = parseFloat(parts[3]) || 0;
+                        var period = parseFloat(parts[4]) || settings.defaultPeriod;
+                        var color = parts[5] ? parts[5].replace(/"/g, '') : '';
+                        var notes = parts[6] ? parts[6].replace(/"/g, '') : '';
+
+                        if (name && stock > 0 && sales > 0 && delivery > 0) {
+                            var newSku = {
+                                id: Date.now() + imported,
+                                name: name,
+                                stock: stock,
+                                sales: sales,
+                                delivery: delivery,
+                                period: period,
+                                color: color,
+                                notes: notes,
+                                dateAdded: new Date().toISOString(),
+                                selected: false
+                            };
+
+                            skuList.push(newSku);
+                            imported++;
+                        }
+                    }
+
+                    updateTable();
+                    updateAnalytics();
+                    updateHeaderStats();
+                    saveData();
+
+                    showNotification('📥 Импортировано товаров: ' + imported, 'success');
+                    document.getElementById('importFile').value = '';
+                } catch (err) {
+                    showNotification('❌ Ошибка импорта CSV', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Сохранение и загрузка данных
+        function saveData() {
+            try {
+                localStorage.setItem('deadlineGuardData', JSON.stringify(skuList));
+                localStorage.setItem('deadlineGuardHistory', JSON.stringify(skuHistory));
+            } catch (e) {
+                showNotification('❌ Ошибка сохранения данных', 'error');
+            }
+        }
+
+        function loadData() {
+            try {
+                var savedData = localStorage.getItem('deadlineGuardData');
+                var savedHistory = localStorage.getItem('deadlineGuardHistory');
+                
+                if (savedData) {
+                    var parsed = JSON.parse(savedData);
+                    skuList = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    skuList = [];
+                }
+                
+                if (savedHistory) {
+                    var parsedHistory = JSON.parse(savedHistory);
+                    skuHistory = (parsedHistory && typeof parsedHistory === 'object') ? parsedHistory : {};
+                } else {
+                    skuHistory = {};
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки данных:', e);
+                skuList = [];
+                skuHistory = {};
+            }
+        }
+
+        // Уведомления
+        function showNotification(message, type) {
+            var notification = document.getElementById('notification');
+            var icon = document.getElementById('notifIcon');
+            var text = document.getElementById('notifText');
+
+            var icons = {
+                'success': '✅',
+                'error': '❌',
+                'warning': '⚠️',
+                'info': 'ℹ️'
+            };
+
+            icon.textContent = icons[type] || 'ℹ️';
+            text.textContent = message;
+            
+            notification.className = 'notification show ' + type;
+            
+            setTimeout(function() {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
